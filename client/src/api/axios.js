@@ -2,7 +2,10 @@ import axios from 'axios';
 import { store } from '../store/index.js';
 import { logout, setCredentials } from '../store/slices/authSlice.js';
 
-const baseURL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api';
+// Strip any trailing slash so VITE_API_URL=http://localhost:5002/ (or with /api already)
+// always resolves to a clean <origin>/api without double slashes.
+const apiOrigin = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const baseURL = apiOrigin ? `${apiOrigin}/api` : '/api';
 
 export const api = axios.create({
   baseURL,
