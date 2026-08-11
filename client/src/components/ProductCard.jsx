@@ -95,13 +95,17 @@ export default function ProductCard({ product, index = 0 }) {
             >
               <Heart size={16} className={wished ? 'fill-current' : ''} />
             </button>
-            <Link
-              to={`/product/${product._id}`}
+            <button
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                navigate(`/product/${product._id}`);
+              }}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow-lg backdrop-blur transition-all hover:scale-110 hover:text-brand-600 dark:bg-slate-800/90 dark:text-slate-300"
               aria-label="View details"
             >
               <Eye size={16} />
-            </Link>
+            </button>
           </div>
 
           {!isAuthenticated && (

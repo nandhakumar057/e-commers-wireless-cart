@@ -8,7 +8,7 @@ import morgan from 'morgan';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import mongoSanitize from 'express-mongo-sanitize';
-import { config, isProduction, supabaseConfigured } from './src/config/index.js';
+import { config, isProduction, supabaseConfigured, supabaseAdminConfigured } from './src/config/index.js';
 import routes from './src/routes/index.js';
 import { notFound, errorHandler } from './src/middleware/errorHandler.js';
 import { apiLimiter } from './src/middleware/rateLimiter.js';
@@ -71,9 +71,11 @@ const start = async () => {
       console.log(`🚀 ShopSphere API running on http://localhost:${config.port}`);
       console.log(`   Environment: ${config.env}`);
       console.log(
-        supabaseConfigured
-          ? '   Database: Supabase (PostgreSQL + Auth)'
-          : '   Database: Supabase NOT configured — set SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY in server/.env'
+        !supabaseConfigured
+          ? '   Database: Supabase NOT configured — set SUPABASE_URL (+ a key) in server/.env'
+          : supabaseAdminConfigured
+            ? '   Database: Supabase (PostgreSQL + Auth)'
+            : '   Database: Supabase connected (anon key) — add SUPABASE_SERVICE_ROLE_KEY for auth & writes'
       );
     });
   } catch (err) {

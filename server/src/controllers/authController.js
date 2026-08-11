@@ -1,7 +1,7 @@
 import { supabase, supabaseAuth } from '../config/supabase.js';
 import AppError from '../utils/AppError.js';
 import asyncHandler from '../utils/asyncHandler.js';
-import { isProduction } from '../config/index.js';
+import { isProduction, supabaseAdminConfigured } from '../config/index.js';
 import { mapUser } from '../utils/transformers.js';
 import { sendWelcomeEmail } from '../utils/sendEmail.js';
 
@@ -45,6 +45,15 @@ const sendAuthResponse = async (session, res, statusCode = 200) => {
 
 // ---------------------------------------------------------------- Register
 export const register = asyncHandler(async (req, res, next) => {
+  if (!supabaseAdminConfigured) {
+    return next(
+      new AppError(
+        'Registration is unavailable — add SUPABASE_SERVICE_ROLE_KEY to server/.env (Supabase Dashboard → Project Settings → API Keys → service_role).',
+        503
+      )
+    );
+  }
+
   const { name, email, mobile, password } = req.body;
 
   const { data: created, error: createError } = await supabase.auth.admin.createUser({

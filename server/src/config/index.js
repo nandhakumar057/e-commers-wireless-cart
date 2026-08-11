@@ -34,7 +34,13 @@ export const config = {
 };
 
 export const isProduction = config.env === 'production';
-export const supabaseConfigured = Boolean(config.supabase.url && config.supabase.serviceRoleKey);
+// Configured when we have a URL and at least one usable key. The service_role
+// (secret) key is required for auth admin ops + RLS-bypassing writes; when only
+// the anon key is present we fall back to it so public reads still work.
+export const supabaseConfigured = Boolean(
+  config.supabase.url && (config.supabase.serviceRoleKey || config.supabase.anonKey)
+);
+export const supabaseAdminConfigured = Boolean(config.supabase.url && config.supabase.serviceRoleKey);
 export const razorpayConfigured = Boolean(config.razorpay.keyId && config.razorpay.keySecret);
 export const cloudinaryConfigured = Boolean(
   config.cloudinary.cloudName && config.cloudinary.apiKey && config.cloudinary.apiSecret

@@ -1,4 +1,4 @@
-import { config, supabaseConfigured } from '../config/index.js';
+import { supabaseAdminConfigured } from '../config/index.js';
 import { supabase } from '../config/supabase.js';
 import { slugify } from '../utils/transformers.js';
 
@@ -110,9 +110,10 @@ const insertIfMissing = async (table, row, conflictKey) => {
 async function seed() {
   console.log('🌱 Seeding Supabase database...\n');
 
-  if (!supabaseConfigured) {
-    console.error('❌ SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set in server/.env');
-    console.error('   Get them from Supabase Dashboard → Project Settings → API Keys.');
+  if (!supabaseAdminConfigured) {
+    console.error('❌ SUPABASE_SERVICE_ROLE_KEY not set in server/.env');
+    console.error('   Seeding creates auth users via the admin API, which requires the service_role key.');
+    console.error('   Get it from Supabase Dashboard → Project Settings → API Keys → service_role.');
     process.exit(1);
   }
 
