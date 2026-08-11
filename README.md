@@ -159,6 +159,37 @@ Base URL: `http://localhost:5002/api`
 - `POST /payments/order` · `POST /payments/verify` (Razorpay)
 - `/admin/*` — dashboard endpoints (admin role required)
 
+## ☁️ Deploying to Vercel (server + site on one URL)
+
+The repo ships a `vercel.json` that deploys the Express server as a Vercel serverless function, bundles the built client, and routes all traffic to it — so the **API and the website are served from the same URL** (in production, `server.js` serves `client/dist` and falls back to `index.html` for SPA routes).
+
+### 1. Set environment variables (Vercel dashboard)
+
+Because `server/.env` is gitignored, you must add the variables in **Vercel → Project → Settings → Environment Variables** (add for *Production*, and Preview/Development too if needed):
+
+| Name | Value |
+|------|-------|
+| `SUPABASE_URL` | `https://YOUR-PROJECT-REF.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | the `service_role` secret key (required for auth, writes, seeding) |
+| `SUPABASE_ANON_KEY` | the `anon` public key (optional — server falls back to `service_role`) |
+| `CLIENT_URL` | your deployed site URL, e.g. `https://your-app.vercel.app` |
+
+> **Missing these → `GET /api/products` fails with 500 `Cannot read properties of null (reading 'from')`** — the Supabase client is `null` because no URL/key was provided.
+
+### 2. Deploy
+
+- **Project root directory:** repo root (where `vercel.json` lives)
+- **Build command:** `npm run build` (set in `vercel.json`; builds the client into `client/dist`)
+- Push to GitHub (if auto-deploy is on) or click **Deploy** in the dashboard
+
+### 3. Verify
+
+- `https://your-app.vercel.app/api/health` → `{"success":true,"message":"ShopSphere API is healthy"}`
+- `https://your-app.vercel.app/` → the ShopSphere storefront
+- `https://your-app.vercel.app/api/products` → product JSON (no 500)
+
+> The API root `/` intentionally returns `{"name":"ShopSphere API","version":"1.0.0","docs":"/api/health"}` — that is normal, not an error.
+
 ## 🛠 Troubleshooting
 
 - **"Port 5173 is in use"** — another dev server (e.g. a different project) holds the port. Vite automatically falls back to 5174; use the port printed in the Vite output.
