@@ -3,23 +3,30 @@ node_modules/
 .pnp
 .pnp.js
 
-# Builds
+# Production Build
 dist/
-build/
+dist-ssr/
 
-# Environment
+# Environment Variables (NEVER commit secrets)
 .env
 .env.local
-.env.production
+.env.*.local
 
 # Logs
-logs/
-*.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
-# Misc
+# Editor / OS Files
 .DS_Store
 .vscode/
-.idea/
-coverage/
-*.tsbuildinfo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+Thumbs.db
+
+# Vite Cache
+.vite/
